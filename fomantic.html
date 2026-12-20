@@ -16,8 +16,8 @@ h1,h2,h3,h4{line-height:1.25}
 .ui.basic.button:hover{background:#f8fafc!important}
 .ui.mini.basic.icon.button{width:2rem;height:2rem;padding:0}
 .quick .ui.button{width:100%;padding:.58rem .65rem;white-space:nowrap}
-.logo i.icon,.cc i.icon,.sico i.icon,.navi i.icon,.ui.button i.icon,.linkbtn i.icon,.right i.icon{margin:0;line-height:1;width:auto;height:auto}
-.navi i.icon{font-size:1em!important;width:1.15em!important;text-align:center;flex:none}
+.logo i.icon,.cc i.icon,.sico i.icon,.navi i.icon,.ui.button i.icon,.linkbtn i.icon,.right i.icon,.mob-menu-btn i.icon,.mob-menu-item i.icon{margin:0;line-height:1;width:auto;height:auto}
+.navi i.icon,.mob-menu-item i.icon{font-size:1em!important;width:1.15em!important;text-align:center;flex:none}
 .right>span:first-child{display:inline-flex;align-items:center;justify-content:center;color:var(--ink)}
 .eyebrow,.between b{display:inline-flex;align-items:center;gap:.35rem}
 .eyebrow i.icon,.between b i.icon,.evcard .muted i.icon,.spot .muted i.icon{margin:0;width:auto}
@@ -36,7 +36,7 @@ h1,h2,h3,h4{line-height:1.25}
 .ui-select-wrap select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
 </style></head><body><div id="app"></div>
 <script>
-var ICONS={dash:['th large','grid-1x2'],cal:['calendar alternate outline','calendar3'],event:['calendar check','calendar-check'],bell:['bell','bell'],gear:['cog','gear'],check:['clipboard check','clipboard-check'],globe:['globe','globe2'],star:['star','stars'],pin:['map marker alternate','geo-alt-fill'],left:['chevron left','chevron-left'],right:['chevron right','chevron-right'],plus:['plus','plus-lg'],users:['users','people'],ticket:['ticket alternate','ticket-perforated'],qr:['qrcode','qr-code'],chart:['chartline','graph-up'],download:['download','download'],share:['share alternate','share'],list:['list','list-ul']},COL={teal:'#0d9488',violet:'#6d3fd1',green:'#16a34a',orange:'#ea7a1a'};
+var ICONS={dash:['th large','grid-1x2'],cal:['calendar alternate outline','calendar3'],event:['calendar check','calendar-check'],bell:['bell','bell'],gear:['cog','gear'],check:['clipboard check','clipboard-check'],globe:['globe','globe2'],star:['star','stars'],pin:['map marker alternate','geo-alt-fill'],left:['chevron left','chevron-left'],right:['chevron right','chevron-right'],plus:['plus','plus-lg'],users:['users','people'],ticket:['ticket alternate','ticket-perforated'],qr:['qrcode','qr-code'],chart:['chartline','graph-up'],download:['download','download'],share:['share alternate','share'],list:['list','list-ul'],menu:['bars','list']},COL={teal:'#0d9488',violet:'#6d3fd1',green:'#16a34a',orange:'#ea7a1a'};
 window.KIT={name:'fomantic',icon:function(n){return '<i class="'+ICONS[n][0]+' icon"></i>'},
 card:function(i,c){return '<div class="ui segment '+(c||'')+'">'+i+'</div>'},
 btn:function(l,k,a,ic){var c={primary:'ui primary button',ghost:'ui basic button',icon:'ui mini basic icon button'}[k];return '<button '+a+' class="'+c+'">'+(ic?this.icon(ic):'')+(l?'<span>'+l+'</span>':'')+'</button>'},

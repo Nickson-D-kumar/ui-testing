@@ -16,7 +16,7 @@
     { id: 4, title: 'Dubai Global Meetup', s: 'Global Meetup', ch: 'Dubai', type: 'Community', venue: 'Dubai World Trade Centre', date: D(15), cap: 100, reg: 76, chk: 0, img: '', tone: 'orange' }
   ];
   var left = function (e) { return e.cap - e.reg; }, pct = function (e) { return Math.round(e.reg / e.cap * 100); };
-  var S = { page: location.hash === '#calendar' ? 'calendar' : 'dashboard', chapter: 'Global', month: new Date(NOW.getFullYear(), NOW.getMonth(), 1), sel: TK, type: '', q: '', modal: null };
+  var S = { page: location.hash === '#calendar' ? 'calendar' : 'dashboard', chapter: 'Global', month: new Date(NOW.getFullYear(), NOW.getMonth(), 1), sel: TK, type: '', q: '', modal: null, mobMenu: false };
   var root = document.getElementById('app');
 
   function scope() {
@@ -40,8 +40,11 @@
   function shell(main) {
     var frameworks = [['tailwind', 'Tailwind CSS'], ['bootstrap', 'Bootstrap'], ['fomantic', 'Fomantic UI']];
     var nav = [['dashboard', 'Dashboard', 'dash'], ['calendar', 'Calendar', 'cal']];
+    var mobItems = nav.map(function (n) { return '<button type="button" role="menuitem" class="mob-menu-item ' + (S.page === n[0] ? 'on' : '') + '" data-act="page" data-v="' + n[0] + '">' + K.icon(n[2]) + n[1] + '</button>'; }).join('') +
+      '<button type="button" role="menuitem" class="mob-menu-item" data-act="soon">' + K.icon('check') + 'My Check-ins</button>';
     return '<div class="compare"><span>UI base:</span>' + frameworks.map(function (f) { return '<a href="' + f[0] + '.html' + location.hash + '" class="' + (K.name === f[0] ? 'on' : '') + '">' + f[1] + '</a>'; }).join('') + '</div>' +
-      '<header class="topbar"><div class="brand"><span class="logo">' + K.icon('event') + '</span><div><b>NEC AA Events</b><small>Alumni Association</small></div></div>' +
+      '<header class="topbar"><div class="mob-nav"><button type="button" class="mob-menu-btn" data-act="mobmenu" aria-label="Toggle navigation menu" aria-expanded="' + (S.mobMenu ? 'true' : 'false') + '" aria-controls="mob-menu-popup">' + K.icon('menu') + '</button><div id="mob-menu-popup" class="mob-menu-popup' + (S.mobMenu ? ' open' : '') + '" role="menu" aria-label="Mobile navigation" aria-hidden="' + (S.mobMenu ? 'false' : 'true') + '">' + mobItems + '</div></div>' +
+      '<div class="brand"><span class="logo">' + K.icon('event') + '</span><div><b>NEC AA Events</b><small>Alumni Association</small></div></div>' +
       '<div class="searchwrap">' + K.search('q', "Search events or chapters\u2026", S.q) + '</div>' +
       '<div class="right"><span>' + K.icon('bell') + '</span><span class="avatar">AM</span><div class="userbox"><b>Ananya M.</b><br><small class="muted">Organizer</small></div></div></header>' +
       '<div class="shell"><aside class="side"><h6>Workspace</h6>' +
@@ -116,10 +119,21 @@
     root.innerHTML = shell(S.page === 'calendar' ? calendar() : dashboard());
     if (id) { var el = document.getElementById(id); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (x) {} } }
   }
+  function syncMobMenu() {
+    var pop = document.getElementById('mob-menu-popup');
+    var btn = root.querySelector('.mob-menu-btn');
+    if (pop) {
+      pop.classList.toggle('open', S.mobMenu);
+      pop.setAttribute('aria-hidden', S.mobMenu ? 'false' : 'true');
+    }
+    if (btn) btn.setAttribute('aria-expanded', S.mobMenu ? 'true' : 'false');
+  }
   root.addEventListener('click', function (ev) {
     var t = ev.target.closest('[data-act]'); if (!t) return;
     var a = t.getAttribute('data-act'), v = t.getAttribute('data-v');
+    if (a === 'mobmenu') { S.mobMenu = !S.mobMenu; syncMobMenu(); return; }
     if (a === 'overlay' && ev.target !== t) return;
+    S.mobMenu = false;
     if (a === 'page') { S.page = v; location.hash = v; }
     else if (a === 'chapter') S.chapter = v;
     else if (a === 'prev') S.month = new Date(S.month.getFullYear(), S.month.getMonth() - 1, 1);
@@ -135,7 +149,14 @@
   });
   root.addEventListener('input', function (ev) { if (ev.target.id === 'q') { S.q = ev.target.value; render(); } });
   root.addEventListener('change', function (ev) { if (ev.target.id === 'chapter') S.chapter = ev.target.value; else if (ev.target.id === 'type') S.type = ev.target.value; else return; render(); });
-  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && S.modal) { S.modal = null; render(); } else if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.getAttribute && ev.target.getAttribute('data-act') === 'day-cal') { ev.preventDefault(); S.sel = ev.target.getAttribute('data-v'); render(); } });
+  document.addEventListener('click', function (ev) {
+    if (S.mobMenu && !ev.target.closest('.mob-nav')) { S.mobMenu = false; syncMobMenu(); }
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && S.mobMenu) { S.mobMenu = false; syncMobMenu(); }
+    if (ev.key === 'Escape' && S.modal) { S.modal = null; render(); }
+    else if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.getAttribute && ev.target.getAttribute('data-act') === 'day-cal') { ev.preventDefault(); S.sel = ev.target.getAttribute('data-v'); render(); }
+  });
   window.addEventListener('hashchange', function () { S.page = location.hash === '#calendar' ? 'calendar' : 'dashboard'; render(); });
   render();
 })();
